@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CalStd Fintech - Kalkulator Bunga Majemuk</title>
+    
+    <!-- Google Fonts: Plus Jakarta Sans for Premium Fintech Look -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    },
+                    colors: {
+                        navy: '#0B1120',
+                        glass: 'rgba(255, 255, 255, 0.03)',
+                        glassborder: 'rgba(255, 255, 255, 0.08)',
+                        neon: '#3B82F6',
+                        emerald: '#10B981'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body {
+            background-color: #0B1120;
+            color: #F8FAFC;
+            overflow-x: hidden;
+        }
+        
+        /* Floating Glowing Orbs for Aesthetic Background */
+        .glow-orb-1 {
+            position: absolute;
+            top: -10%;
+            left: -10%;
+            width: 50vw;
+            height: 50vw;
+            background: radial-gradient(circle, rgba(59,130,246,0.15) 0%, rgba(11,17,32,0) 70%);
+            border-radius: 50%;
+            z-index: -1;
+            filter: blur(60px);
+        }
+        .glow-orb-2 {
+            position: absolute;
+            bottom: -20%;
+            right: -10%;
+            width: 60vw;
+            height: 60vw;
+            background: radial-gradient(circle, rgba(16,185,129,0.1) 0%, rgba(11,17,32,0) 70%);
+            border-radius: 50%;
+            z-index: -1;
+            filter: blur(80px);
+        }
+
+        /* Custom Range Slider */
+        input[type=range] {
+            -webkit-appearance: none;
+            width: 100%;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 16px;
+            width: 16px;
+            border-radius: 50%;
+            background: #3B82F6;
+            cursor: pointer;
+            margin-top: -6px;
+            box-shadow: 0 0 10px rgba(59,130,246,0.5);
+            transition: transform 0.1s;
+        }
+        input[type=range]::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 4px;
+            cursor: pointer;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 2px;
+        }
+        
+        /* Glass Panel */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.02);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Smooth Transitions */
+        .transition-all {
+            transition-property: all;
+            transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+            transition-duration: 300ms;
+        }
+    </style>
+</head>
+<body class="antialiased min-h-screen relative font-sans">
+
+    <!-- Background Elements -->
+    <div class="glow-orb-1"></div>
+    <div class="glow-orb-2"></div>
+
+    <!-- Navigation -->
+    <nav class="w-full border-b border-glassborder glass-panel sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+            <div class="flex items-center space-x-2">
+                <div class="w-8 h-8 rounded bg-gradient-to-br from-neon to-blue-800 flex items-center justify-center font-bold text-white shadow-[0_0_15px_rgba(59,130,246,0.5)]">
+                    C
+                </div>
+                <span class="font-bold text-xl tracking-tight text-white">CalStd <span class="text-slate-400 font-medium">Fintech</span></span>
+            </div>
+<a href="#" class="flex items-center space-x-2 group cursor-pointer">
+    <img src="logo-uii.png" alt="Logo UII" class="h-7 w-auto opacity-70 group-hover:opacity-100 transition-opacity duration-300">
+    <span class="text-sm font-medium text-slate-300 group-hover:text-white transition-colors duration-300">Universitas Islam Indonesia</span>
+</a>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-20">
+        
+        <!-- Hero Section -->
+        <div class="text-center max-w-3xl mx-auto mb-16">
+            <div class="inline-flex items-center px-3 py-1 rounded-full border border-neon/30 bg-neon/10 text-neon text-xs font-semibold tracking-wide uppercase mb-6">
+                <span class="w-2 h-2 rounded-full bg-neon mr-2 animate-pulse"></span>
+                Simulator Investasi Pertumbuhan kekayaan
+            </div>
+            <h1 class="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight mb-6 leading-tight">
+                Simulasikan Pertumbuhan <span class="text-transparent bg-clip-text bg-gradient-to-r from-neon to-emerald">Uang Anda.</span>
+            </h1>
+            <p class="text-slate-400 text-lg md:text-xl font-light">
+                Manfaatkan kekuatan bunga majemuk (compound interest). Proyeksikan masa depan finansial Anda dengan akurasi real-time.
+            </p>
+        </div>
+
+        <!-- Main Content Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            
+            <!-- Left: Calculator Inputs -->
+            <div class="lg:col-span-4 glass-panel rounded-2xl p-6 sm:p-8">
+                <h2 class="text-xl font-semibold mb-6 flex items-center">
+                    <svg class="w-5 h-5 mr-2 text-neon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path></svg>
+                    Parameter Investasi
+                </h2>
+
+                <div class="space-y-6">
+                    <!-- Input 1 -->
+                    <div>
+                        <div class="flex justify-between mb-2">
+                            <label class="text-sm font-medium text-slate-300">Modal Awal</label>
+                            <span class="text-sm font-semibold text-white" id="valModalAwal">Rp 10.000.000</span>
+                        </div>
+                        <input type="range" id="slideModalAwal" min="0" max="1000000000" step="1000000" value="10000000" class="w-full">
+                    </div>
+
+                    <!-- Input 2 -->
+                    <div>
+                        <div class="flex justify-between mb-2">
+                            <label class="text-sm font-medium text-slate-300">Tabungan Bulanan</label>
+                            <span class="text-sm font-semibold text-white" id="valTabungan">Rp 1.000.000</span>
+                        </div>
+                        <input type="range" id="slideTabungan" min="0" max="50000000" step="500000" value="1000000" class="w-full">
+                    </div>
+
+                    <!-- Input 3 -->
+                    <div>
+                        <div class="flex justify-between mb-2">
+                            <label class="text-sm font-medium text-slate-300">Bunga / Return Tahunan</label>
+                            <span class="text-sm font-semibold text-white" id="valBunga">10%</span>
+                        </div>
+                        <input type="range" id="slideBunga" min="1" max="30" step="0.5" value="10" class="w-full">
+                    </div>
+
+                    <!-- Input 4 -->
+                    <div>
+                        <div class="flex justify-between mb-2">
+                            <label class="text-sm font-medium text-slate-300">Durasi Investasi (Tahun)</label>
+                            <span class="text-sm font-semibold text-white" id="valDurasi">10 Tahun</span>
+                        </div>
+                        <input type="range" id="slideDurasi" min="1" max="40" step="1" value="10" class="w-full">
+                    </div>
+
+                    <!-- Input 5 -->
+                    <div>
+                        <label class="text-sm font-medium text-slate-300 block mb-2">Frekuensi Bunga Majemuk</label>
+                        <select id="selectFrekuensi" class="w-full bg-slate-900/50 border border-glassborder text-white text-sm rounded-lg focus:ring-neon focus:border-neon block p-3 outline-none appearance-none transition-all cursor-pointer">
+                            <option value="12">Bulanan (Umum)</option>
+                            <option value="1">Tahunan</option>
+                            <option value="4">Kuartal</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Results & Chart -->
+            <div class="lg:col-span-8 space-y-8">
+                
+                <!-- Top Results Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="glass-panel p-6 rounded-2xl relative overflow-hidden group">
+                        <div class="absolute inset-0 bg-gradient-to-br from-neon/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                        <p class="text-sm text-slate-400 mb-1">Total Saldo Akhir</p>
+                        <h3 class="text-2xl font-bold text-white tracking-tight" id="resSaldoAkhir">Rp 0</h3>
+                        <p class="text-xs text-emerald mt-2 flex items-center" id="resPertumbuhan">
+                            <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>
+                            +0% Pertumbuhan
+                        </p>
+                    </div>
+                    
+                    <div class="glass-panel p-6 rounded-2xl">
+                        <p class="text-sm text-slate-400 mb-1">Total Modal Disetor</p>
+                        <h3 class="text-xl font-bold text-slate-200" id="resModalDisetor">Rp 0</h3>
+                    </div>
+
+                    <div class="glass-panel p-6 rounded-2xl">
+                        <p class="text-sm text-slate-400 mb-1">Total Keuntungan Bunga</p>
+                        <h3 class="text-xl font-bold text-neon" id="resTotalBunga">Rp 0</h3>
+                    </div>
+                </div>
+
+                <!-- Chart Section -->
+                <div class="glass-panel p-6 rounded-2xl h-[400px] w-full">
+                    <canvas id="growthChart"></canvas>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Education Section -->
+        <div class="mt-16 glass-panel rounded-2xl p-8 border-t border-glassborder max-w-4xl mx-auto text-center">
+            <h4 class="text-lg font-semibold text-white mb-3">Memahami Bunga Majemuk (Compound Interest)</h4>
+            <p class="text-slate-400 text-sm leading-relaxed">
+                Bunga majemuk adalah konsep di mana Anda mendapatkan bunga dari modal awal Anda, dan juga mendapatkan bunga dari bunga yang telah terakumulasi sebelumnya. 
+                Ini adalah mesin utama penciptaan kekayaan dalam investasi jangka panjang. Semakin dini Anda memulai dan konsisten menabung, semakin eksponensial kurva pertumbuhan aset Anda berkat efek "bola salju" ini.
+            </p>
+        </div>
+
+    </main>
+
+    <script>
+        // DOM Elements
+        const inputs = {
+            modalAwal: document.getElementById('slideModalAwal'),
+            tabungan: document.getElementById('slideTabungan'),
+            bunga: document.getElementById('slideBunga'),
+            durasi: document.getElementById('slideDurasi'),
+            frekuensi: document.getElementById('selectFrekuensi')
+        };
+
+        const displays = {
+            modalAwal: document.getElementById('valModalAwal'),
+            tabungan: document.getElementById('valTabungan'),
+            bunga: document.getElementById('valBunga'),
+            durasi: document.getElementById('valDurasi')
+        };
+
+        const results = {
+            saldoAkhir: document.getElementById('resSaldoAkhir'),
+            modalDisetor: document.getElementById('resModalDisetor'),
+            totalBunga: document.getElementById('resTotalBunga'),
+            pertumbuhan: document.getElementById('resPertumbuhan')
+        };
+
+        let chartInstance = null;
+
+        // Formatter Rupiah
+        const formatRupiah = (number) => {
+            return new Intl.NumberFormat('id-ID', {
+                style: 'currency',
+                currency: 'IDR',
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 0
+            }).format(number);
+        };
+
+        // Core Calculation Logic
+        const calculateCompoundInterest = () => {
+            const P = parseFloat(inputs.modalAwal.value);
+            const PMT = parseFloat(inputs.tabungan.value);
+            const r = parseFloat(inputs.bunga.value) / 100;
+            const t = parseInt(inputs.durasi.value);
+            const n = parseInt(inputs.frekuensi.value); // Compounds per year
+
+            // Update UI Labels
+            displays.modalAwal.textContent = formatRupiah(P);
+            displays.tabungan.textContent = formatRupiah(PMT);
+            displays.bunga.textContent = `${inputs.bunga.value}%`;
+            displays.durasi.textContent = `${t} Tahun`;
+
+            let chartLabels = [];
+            let chartDataModal = [];
+            let chartDataSaldo = [];
+
+            let currentSaldo = P;
+            let currentModal = P;
+
+            // Generate data points year by year for the chart
+            for (let year = 0; year <= t; year++) {
+                chartLabels.push(`Tahun ${year}`);
+                chartDataModal.push(currentModal);
+                chartDataSaldo.push(currentSaldo);
+
+                if (year < t) {
+                    // Calculate next year's growth based on compound frequency
+                    for (let period = 1; period <= n; period++) {
+                        // If monthly savings, add them per month. 
+                        // Simplified: we distribute the annual PMT into the compound periods.
+                        let periodContribution = (PMT * 12) / n; 
+                        currentSaldo = currentSaldo * (1 + (r / n)) + periodContribution;
+                        currentModal += periodContribution;
+                    }
+                }
+            }
+
+            const finalSaldo = chartDataSaldo[chartDataSaldo.length - 1];
+            const finalModal = chartDataModal[chartDataModal.length - 1];
+            const finalBunga = finalSaldo - finalModal;
+            const growthPercent = ((finalBunga / finalModal) * 100).toFixed(1);
+
+            // Update Results UI
+            results.saldoAkhir.textContent = formatRupiah(finalSaldo);
+            results.modalDisetor.textContent = formatRupiah(finalModal);
+            results.totalBunga.textContent = formatRupiah(finalBunga);
+            results.pertumbuhan.innerHTML = `
+                <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>
+                +${growthPercent}% Pertumbuhan
+            `;
+
+            updateChart(chartLabels, chartDataModal, chartDataSaldo);
+        };
+
+        // Chart.js Configuration
+        const updateChart = (labels, modalData, saldoData) => {
+            const ctx = document.getElementById('growthChart').getContext('2d');
+
+            // Create Gradients
+            let gradientSaldo = ctx.createLinearGradient(0, 0, 0, 400);
+            gradientSaldo.addColorStop(0, 'rgba(59, 130, 246, 0.5)'); // Neon Blue
+            gradientSaldo.addColorStop(1, 'rgba(59, 130, 246, 0.0)');
+
+            let gradientModal = ctx.createLinearGradient(0, 0, 0, 400);
+            gradientModal.addColorStop(0, 'rgba(16, 185, 129, 0.3)'); // Emerald
+            gradientModal.addColorStop(1, 'rgba(16, 185, 129, 0.0)');
+
+            if (chartInstance) {
+                chartInstance.data.labels = labels;
+                chartInstance.data.datasets[0].data = saldoData;
+                chartInstance.data.datasets[1].data = modalData;
+                chartInstance.update();
+            } else {
+                Chart.defaults.color = '#94A3B8';
+                Chart.defaults.font.family = '"Plus Jakarta Sans", sans-serif';
+                
+                chartInstance = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: labels,
+                        datasets: [
+                            {
+                                label: 'Total Saldo',
+                                data: saldoData,
+                                borderColor: '#3B82F6',
+                                backgroundColor: gradientSaldo,
+                                borderWidth: 3,
+                                pointRadius: 0,
+                                pointHoverRadius: 6,
+                                fill: true,
+                                tension: 0.4
+                            },
+                            {
+                                label: 'Modal Disetor',
+                                data: modalData,
+                                borderColor: '#10B981',
+                                backgroundColor: gradientModal,
+                                borderWidth: 2,
+                                borderDash: [5, 5],
+                                pointRadius: 0,
+                                pointHoverRadius: 6,
+                                fill: true,
+                                tension: 0.4
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        interaction: {
+                            mode: 'index',
+                            intersect: false,
+                        },
+                        plugins: {
+                            legend: {
+                                position: 'top',
+                                labels: { usePointStyle: true, boxWidth: 8 }
+                            },
+                            tooltip: {
+                                backgroundColor: 'rgba(11, 17, 32, 0.9)',
+                                titleColor: '#F8FAFC',
+                                bodyColor: '#CBD5E1',
+                                borderColor: 'rgba(255,255,255,0.1)',
+                                borderWidth: 1,
+                                padding: 12,
+                                callbacks: {
+                                    label: function(context) {
+                                        let label = context.dataset.label || '';
+                                        if (label) {
+                                            label += ': ';
+                                        }
+                                        if (context.parsed.y !== null) {
+                                            label += new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(context.parsed.y);
+                                        }
+                                        return label;
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                grid: {
+                                    color: 'rgba(255, 255, 255, 0.05)',
+                                    drawBorder: false,
+                                },
+                                ticks: {
+                                    callback: function(value) {
+                                        if(value >= 1000000000) return 'Rp ' + (value/1000000000).toFixed(1) + ' M';
+                                        if(value >= 1000000) return 'Rp ' + (value/1000000).toFixed(0) + ' Jt';
+                                        return value;
+                                    }
+                                }
+                            },
+                            x: {
+                                grid: { display: false, drawBorder: false }
+                            }
+                        }
+                    }
+                });
+            }
+        };
+
+        // Event Listeners for real-time update
+        Object.values(inputs).forEach(input => {
+            input.addEventListener('input', calculateCompoundInterest);
+        });
+
+        // Initial render
+        calculateCompoundInterest();
+    </script>
+</body>
+</html>
